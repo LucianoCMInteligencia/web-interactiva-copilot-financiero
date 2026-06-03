@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Copilot Financiero 2.0 - Contabilidad Inteligente</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+<body>
+  <div class="app">
+    <!-- PANEL IZQUIERDO: CHAT Y CONTROLES -->
+    <div class="panel left">
+      <div class="brand">
+        <div class="logo">💼</div>
+        <div>
+          <h3>Copilot Financiero 2.0</h3>
+          <p class="small">Contabilidad inteligente dirigida por IA</p>
+        </div>
+      </div>
+
+      <div class="chat" id="chat"></div>
+
+      <div class="controls">
+        <div class="input">
+          <input 
+            id="userInput" 
+            type="text" 
+            placeholder="Describe la operación... (ej: Compra 1200 IVA 21% proveedor ACME)" 
+            autocomplete="off"
+          />
+        </div>
+        <button id="sendBtn" title="Enviar (Enter)">Enviar</button>
+      </div>
+
+      <footer>✓ Interfaz local • Revisa siempre los asientos • Auditoría completa incluida</footer>
+    </div>
+
+    <!-- PANEL DERECHO: LIBRO DIARIO Y ANÁLISIS -->
+    <div class="panel right">
+      <!-- ENCABEZADO DE ESTADO -->
+      <div class="section card">
+        <div class="row" style="justify-content: space-between; align-items: center;">
+          <div>
+            <strong>📚 Libro Diario</strong>
+            <div class="small-muted">Todos los asientos contables con balance automático</div>
+          </div>
+          <div id="balanceStatus" class="status unbalanced">Sin asientos</div>
+        </div>
+      </div>
+
+      <!-- TABLA DE ASIENTOS -->
+      <div class="section card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+          <strong>📄 Asientos Registrados</strong>
+          <div class="small-muted">Total: <span id="entryCount">0</span></div>
+        </div>
+        <div class="ledger">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Descripción</th>
+                <th>Débito (Debe)</th>
+                <th>Crédito (Haber)</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody">
+              <tr style="opacity: 0.5;">
+                <td colspan="4" style="text-align: center; padding: 20px; color: var(--muted);">
+                  Los asientos aparecerán aquí...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- MODELOS Y PLANTILLAS -->
+      <div class="section card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <strong>📋 Plantillas Disponibles</strong>
+          <button class="btn-ghost" title="Crear nueva plantilla">+ Nuevo</button>
+        </div>
+        <div class="templates" id="modelsList">
+          <div style="padding: 12px; color: var(--muted); font-size: 12px; text-align: center;">
+            Cargando plantillas...
+          </div>
+        </div>
+      </div>
+
+      <!-- REPORTES FINANCIEROS -->
+      <div class="section card">
+        <strong>📊 Reportes Financieros (PDF)</strong>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+          <button class="btn-report" id="btnBalanceGeneral" title="Generar Balance General">
+            📑 Balance General
+          </button>
+          <button class="btn-report" id="btnEstadoResultados" title="Generar Estado de Resultados">
+            📈 P&G
+          </button>
+          <button class="btn-report" id="btnBalanceComprobacion" title="Generar Balance de Comprobación">
+            ✓ Balance Comprobación
+          </button>
+          <button class="btn-report" id="btnCostosVenta" title="Generar Estado de Costos">
+            🏭 Costos Venta
+          </button>
+        </div>
+      </div>
+
+      <!-- LIBRO MAYOR Y NORMATIVAS -->
+      <div class="section card">
+        <strong>📚 Libro Mayor y Normativas</strong>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+          <button class="btn-report" id="btnMayorBook" title="Generar Libro Mayor (Obligatorio)">
+            📚 Libro Mayor
+          </button>
+          <button class="btn-info" id="btnMandatoryBooks" title="Ver libros obligatorios para tu empresa">
+            📋 Libros Obligatorios
+          </button>
+        </div>
+      </div>
+
+      <!-- BASE DE DATOS Y PERSISTENCIA -->
+      <div class="section card">
+        <strong>💾 Gestión de Base de Datos</strong>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px;">
+          <button class="btn-db" id="dbExportBtn" title="Exportar todos los asientos a JSON">
+            ⬇️ Exportar JSON
+          </button>
+          <button class="btn-db" id="dbImportBtn" title="Importar asientos desde JSON">
+            ⬆️ Importar JSON
+          </button>
+          <button class="btn-db" id="dbStatsBtn" title="Ver estadísticas de la BD">
+            📊 Estadísticas
+          </button>
+          <button class="btn-db btn-danger" id="dbClearBtn" title="Limpiar todos los datos (irreversible)">
+            🗑️ Limpiar BD
+          </button>
+        </div>
+      </div>
+
+      <!-- AYUDA Y EJEMPLOS -->
+      <div class="section card">
+        <strong>💡 Ejemplos de Operaciones</strong>
+        <div class="small-muted" style="margin-top: 8px; line-height: 1.6;">
+          <div>• <strong>Compra:</strong> Compra mercaderías 1200 IVA 21% proveedor ACME</div>
+          <div>• <strong>Venta:</strong> Venta servicios 5000 cliente XYZ</div>
+          <div>• <strong>Pago:</strong> Pago factura 500 proveedor ACME</div>
+          <div>• <strong>Cobro:</strong> Cobro cliente 1000</div>
+          <div>• <strong>Gasto:</strong> Gasto teléfono 50 IVA 21%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
